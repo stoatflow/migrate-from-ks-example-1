@@ -1,0 +1,7 @@
+{
+  "type": "enum",
+  "name": "ContactPreference",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "symbols": ["EMAIL", "SMS", "PUSH_NOTIFICATION"],
+  "doc": "The user's preferred method of contact."
+}

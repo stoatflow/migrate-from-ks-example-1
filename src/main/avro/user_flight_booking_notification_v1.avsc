@@ -1,0 +1,41 @@
+{
+  "type": "record",
+  "name": "UserFlightBookingNotification",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "fields": [
+    {
+      "name": "notificationId",
+      "type": "string",
+      "doc": "A unique identifier for the notification (UUID v7)."
+    },
+    {
+      "name": "userDetails",
+      "type": "NotificationUserDetails",
+      "doc": "The user information for the flight booking."
+    },
+    {
+      "name": "flightDetails",
+      "type": "NotificationFlightDetails",
+      "doc": "The flight details for the flight booking."
+    },
+    {
+      "name": "seatNumber",
+      "type": "string",
+      "doc": "The seat number assigned to the traveler."
+    },
+    {
+      "name": "reservationCode",
+      "type": "string",
+      "doc": "The reservation code (PNR) associated with the booking."
+    },
+    {
+      "name": "remarks",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Any additional remarks or information about the flight status (optional)."
+    }
+  ]
+}

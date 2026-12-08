@@ -1,0 +1,15 @@
+{
+  "type": "enum",
+  "name": "FlightCategory",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "symbols": [
+    "PASSENGER",
+    "FREIGHT",
+    "GOVERNMENT",
+    "PRIVATE_JET",
+    "MILITARY",
+    "EMERGENCY",
+    "OTHER"
+  ],
+  "doc": "The category or type of flight."
+}

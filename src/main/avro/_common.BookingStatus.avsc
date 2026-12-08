@@ -1,0 +1,7 @@
+{
+  "type": "enum",
+  "name": "BookingStatus",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "symbols": ["BOOKED", "CHECKED_IN", "CANCELLED_BY_USER", "CANCELLED_BY_AIRLINE"],
+  "doc": "The user flight booking status."
+}

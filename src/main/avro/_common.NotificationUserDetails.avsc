@@ -1,0 +1,57 @@
+{
+  "type": "record",
+  "name": "NotificationUserDetails",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "fields": [
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "A unique identifier for the user."
+    },
+    {
+      "name": "notificationId",
+      "type": "string",
+      "doc": "A unique identifier for the notification (UUID v7)."
+    },
+    {
+      "name": "email",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The traveler's email address (optional)."
+    },
+    {
+      "name": "phoneNumber",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The traveler's phone number (optional)."
+    },
+    {
+      "name": "deviceID",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The device ID for the flight tracker app (optional)."
+    },
+    {
+      "name": "preferredLanguage",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The user's preferred language for notifications, using ISO 639-1 codes (optional)."
+    },
+    {
+      "name": "contactPreference",
+      "type": "io.stoatflow.example.flightbooking.avro.ContactPreference"
+    }
+  ]
+}

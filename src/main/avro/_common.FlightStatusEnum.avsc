@@ -1,0 +1,16 @@
+{
+  "type": "enum",
+  "name": "FlightStatusEnum",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "symbols": [
+    "BOOKED",
+    "PLANNED",
+    "ON_TIME",
+    "DELAYED",
+    "CANCELLED",
+    "IN_AIR",
+    "LANDED",
+    "DIVERTED"
+  ],
+  "doc": "The current status of the flight."
+}

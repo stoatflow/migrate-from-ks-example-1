@@ -1,0 +1,7 @@
+{
+  "type": "enum",
+  "name": "FlightClass",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "symbols": ["ECONOMY", "BUSINESS", "FIRST"],
+  "doc": "The flight class."
+}

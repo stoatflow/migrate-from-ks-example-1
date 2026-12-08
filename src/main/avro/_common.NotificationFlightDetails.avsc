@@ -1,0 +1,72 @@
+{
+  "type": "record",
+  "name": "NotificationFlightDetails",
+  "namespace": "io.stoatflow.example.flightbooking.avro",
+  "fields": [
+    {
+      "name": "flightNumber",
+      "type": "string",
+      "doc": "The flight number of the booked flight."
+    },
+    {
+      "name": "departureDate",
+      "type": "string",
+      "doc": "The date of departure in ISO 8601 format (YYYY-MM-DD)."
+    },
+    {
+      "name": "flightClass",
+      "type": "io.stoatflow.example.flightbooking.avro.FlightClass"
+    },
+    {
+      "name": "flightStatus",
+      "type": "io.stoatflow.example.flightbooking.avro.FlightStatusEnum",
+      "doc": "The current status of the flight, referencing the FlightStatus enum."
+    },
+    {
+      "name": "scheduledDepartureTime",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The scheduled departure date and time in ISO 8601 format."
+    },
+    {
+      "name": "newDepartureTime",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The updated departure date and time in ISO 8601 format if the departure date and time has changed (optional)."
+    },
+    {
+      "name": "scheduledArrivalTime",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The original arrival date and time in ISO 8601 format."
+    },
+    {
+      "name": "newArrivalTime",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "The updated arrival date and time in ISO 8601 format if the arrival date and time has changed (optional)."
+    },
+    {
+      "name": "departureAirportInfo",
+      "type": "AirportInfoI18n",
+      "doc": "Details of the departure airport in English and the user's preferred language."
+    },
+    {
+      "name": "arrivalAirportInfo",
+      "type": "AirportInfoI18n",
+      "doc": "Details of the arrival airport in English and the user's preferred language."
+    }
+  ]
+}
