@@ -1,14 +1,15 @@
 package io.stoatflow.example.flightbooking;
 
-import org.apache.kafka.streams.state.KeyValueIterator;
-import org.apache.kafka.streams.state.KeyValueStore;
+import io.stoatflow.core.state.KeyValueIterator;
+import io.stoatflow.core.state.KeyValueStore;
 import org.apache.kafka.common.serialization.Serdes;
-import org.apache.kafka.streams.processor.api.ContextualProcessor;
-import org.apache.kafka.streams.processor.api.ProcessorContext;
-import org.apache.kafka.streams.processor.api.Record;
+import io.stoatflow.core.processor.ContextualProcessor;
+import io.stoatflow.core.processor.ProcessorContext;
+import io.stoatflow.core.processor.Record;
 
 import java.util.UUID;
 
+import io.stoatflow.core.state.KeyValue;
 import io.stoatflow.example.flightbooking.avro.*;
 
 public class BookingNotificationProcessor

@@ -1,6 +1,6 @@
 package io.stoatflow.example.flightbooking;
 
-import org.apache.kafka.streams.kstream.Predicate;
+import io.stoatflow.core.topology.Predicate;
 import io.stoatflow.example.flightbooking.avro.Flight;
 import io.stoatflow.example.flightbooking.avro.FlightCategory;
 

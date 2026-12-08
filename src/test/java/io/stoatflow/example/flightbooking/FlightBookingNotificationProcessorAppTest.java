@@ -1,13 +1,12 @@
 package io.stoatflow.example.flightbooking;
-
+import io.stoatflow.core.config.StreamsConfig;
+import io.stoatflow.core.topology.StreamsBuilder;
 import io.stoatflow.example.flightbooking.avro.*;
+import io.stoatflow.testutils.TestInputTopic;
+import io.stoatflow.testutils.TestOutputTopic;
+import io.stoatflow.testutils.TopologyTestDriver;
 import io.confluent.kafka.streams.serdes.avro.SpecificAvroSerde;
 import org.apache.kafka.common.serialization.Serdes;
-import org.apache.kafka.streams.StreamsBuilder;
-import org.apache.kafka.streams.StreamsConfig;
-import org.apache.kafka.streams.TestInputTopic;
-import org.apache.kafka.streams.TestOutputTopic;
-import org.apache.kafka.streams.TopologyTestDriver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

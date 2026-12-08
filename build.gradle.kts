@@ -22,9 +22,17 @@ application {
 repositories {
     mavenCentral()
     maven("https://packages.confluent.io/maven/")
+    maven {
+        url = uri("https://maven.stoatflow.io/releases")
+        credentials {
+            username = providers.gradleProperty("stoatflowRepoUser").get()
+            password = providers.gradleProperty("stoatflowRepoToken").get()
+        }
+    }
 }
 
 val kafkaVersion = "4.4.0"
+val stoatflowVersion = "1.0.0-rc.8"
 val confluentVersion = "8.2.0"
 
 // Confluent's serde depends on its own kafka-clients build (x.y.z-ccs); keep Apache Kafka's.
@@ -37,13 +45,13 @@ configurations.all {
 }
 
 dependencies {
-    implementation("org.apache.kafka:kafka-streams:$kafkaVersion")
+    implementation("io.stoatflow:stoatflow-core:$stoatflowVersion")
     implementation("io.confluent:kafka-streams-avro-serde:$confluentVersion")
     implementation("org.apache.avro:avro:1.12.1")
     implementation("org.slf4j:slf4j-api:2.0.18")
     runtimeOnly("ch.qos.logback:logback-classic:1.6.2")
 
-    testImplementation("org.apache.kafka:kafka-streams-test-utils:$kafkaVersion")
+    testImplementation("io.stoatflow:stoatflow-test-utils:$stoatflowVersion")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.testcontainers:kafka:1.21.4")

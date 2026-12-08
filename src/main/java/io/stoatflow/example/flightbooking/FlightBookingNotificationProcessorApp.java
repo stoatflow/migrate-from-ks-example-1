@@ -2,14 +2,14 @@ package io.stoatflow.example.flightbooking;
 
 import io.confluent.kafka.serializers.AbstractKafkaSchemaSerDeConfig;
 import io.confluent.kafka.streams.serdes.avro.SpecificAvroSerde;
+import io.stoatflow.core.StoatFlow;
+import io.stoatflow.core.config.StreamsConfig;
+import io.stoatflow.core.topology.StreamsBuilder;
 import org.apache.kafka.common.serialization.Serde;
 import org.apache.kafka.common.serialization.Serdes;
-import org.apache.kafka.streams.KafkaStreams;
-import org.apache.kafka.streams.StreamsBuilder;
-import org.apache.kafka.streams.StreamsConfig;
-import org.apache.kafka.streams.errors.StreamsUncaughtExceptionHandler.StreamThreadExceptionResponse;
-import org.apache.kafka.streams.kstream.*;
-import org.apache.kafka.streams.state.Stores;
+import io.stoatflow.core.exception.StreamsUncaughtExceptionHandler.StreamThreadExceptionResponse;
+import io.stoatflow.core.topology.*;
+import io.stoatflow.core.state.Stores;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import io.stoatflow.example.flightbooking.avro.*;
@@ -40,7 +40,7 @@ public class FlightBookingNotificationProcessorApp {
         StreamsBuilder builder = new StreamsBuilder();
         buildTopology(builder, serdeConfig);
 
-        KafkaStreams streams = new KafkaStreams(builder.build(), streamsConfig(bootstrapServers, schemaRegistryUrl));
+        StoatFlow streams = StoatFlow.fromBuilder(new StreamsConfig(streamsConfig(bootstrapServers, schemaRegistryUrl)), builder);
         streams.setUncaughtExceptionHandler(e -> {
             log.error("Stream thread failed, replacing it", e);
             return StreamThreadExceptionResponse.REPLACE_THREAD;

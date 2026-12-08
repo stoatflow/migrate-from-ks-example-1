@@ -1,10 +1,10 @@
 package io.stoatflow.example.flightbooking;
 
-import org.apache.kafka.streams.processor.api.ContextualProcessor;
-import org.apache.kafka.streams.processor.api.ProcessorContext;
-import org.apache.kafka.streams.processor.api.Record;
-import org.apache.kafka.streams.state.ReadOnlyKeyValueStore;
-import org.apache.kafka.streams.state.ValueAndTimestamp;
+import io.stoatflow.core.processor.ContextualProcessor;
+import io.stoatflow.core.processor.ProcessorContext;
+import io.stoatflow.core.processor.Record;
+import io.stoatflow.core.state.ReadOnlyKeyValueStore;
+import io.stoatflow.core.state.ValueAndTimestamp;
 import io.stoatflow.example.flightbooking.avro.AirportInfoI18n;
 import io.stoatflow.example.flightbooking.avro.Flight;
 import io.stoatflow.example.flightbooking.avro.FlightEnriched;

@@ -1,6 +1,6 @@
 package io.stoatflow.example.flightbooking;
 
-import org.apache.kafka.streams.kstream.ValueJoinerWithKey;
+import io.stoatflow.core.topology.ValueJoinerWithKey;
 import io.stoatflow.example.flightbooking.avro.FlightEnriched;
 import io.stoatflow.example.flightbooking.avro.UserFlightBooking;
 import io.stoatflow.example.flightbooking.avro.UserFlightBookingEnriched;

@@ -1,5 +1,8 @@
 package io.stoatflow.example.flightbooking;
-
+import io.stoatflow.core.KafkaStreamsState;
+import io.stoatflow.core.StoatFlow;
+import io.stoatflow.core.config.StreamsConfig;
+import io.stoatflow.core.topology.StreamsBuilder;
 import io.stoatflow.example.flightbooking.avro.*;
 import io.confluent.kafka.serializers.AbstractKafkaSchemaSerDeConfig;
 import io.confluent.kafka.streams.serdes.avro.SpecificAvroDeserializer;
@@ -21,9 +24,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import org.apache.kafka.streams.KafkaStreams;
-import org.apache.kafka.streams.StreamsBuilder;
-import org.apache.kafka.streams.StreamsConfig;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import java.nio.file.Files;
@@ -131,7 +131,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
         return records;
     }
 
-    private KafkaStreams buildAndStartApp(String testId) throws Exception {
+    private StoatFlow buildAndStartApp(String testId) throws Exception {
         StreamsBuilder builder = new StreamsBuilder();
         Map<String, String> serdeConfig = Map.of(
                 AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG, MOCK_SCHEMA_REGISTRY_URL
@@ -145,13 +145,13 @@ class FlightBookingNotificationProcessorIntegrationTest {
         props.put(StreamsConfig.STATE_DIR_CONFIG, Files.createTempDirectory("kafka-streams-test-").toString());
         props.put(StreamsConfig.consumerPrefix(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG), "earliest");
 
-        KafkaStreams app = new KafkaStreams(builder.build(), props);
+        StoatFlow app = StoatFlow.fromBuilder(new StreamsConfig(props), builder);
         app.start();
         long deadline = System.currentTimeMillis() + 60_000;
-        while (app.state() != KafkaStreams.State.RUNNING) {
+        while (app.kafkaStreamsState() != KafkaStreamsState.RUNNING) {
             if (System.currentTimeMillis() > deadline) {
                 app.close();
-                fail("Kafka Streams did not reach RUNNING, state " + app.state());
+                fail("Kafka Streams did not reach RUNNING, state " + app.kafkaStreamsState());
             }
             Thread.sleep(200);
         }
@@ -221,7 +221,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
                 .setFlightCategory(FlightCategory.FREIGHT)
                 .build();
 
-        KafkaStreams app = buildAndStartApp(testId);
+        StoatFlow app = buildAndStartApp(testId);
         try {
             try (KafkaProducer<String, Flight> producer = createAvroProducer()) {
                 producer.send(new ProducerRecord<>(SOURCE_TOPIC_FLIGHT,
@@ -247,7 +247,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
         Flight flight = aFlight().build();
         UserFlightBooking booking = aUserFlightBooking().build();
 
-        KafkaStreams app = buildAndStartApp(testId);
+        StoatFlow app = buildAndStartApp(testId);
         try {
             // Send airport info first (GlobalKTable) — needs to be loaded before joins work
             try (KafkaProducer<String, AirportInfoI18n> producer = createAvroProducer()) {
@@ -292,7 +292,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
         Flight flight = aFlight().build();
         UserFlightBooking booking = aUserFlightBooking().build();
 
-        KafkaStreams app = buildAndStartApp(testId);
+        StoatFlow app = buildAndStartApp(testId);
         try {
             // Airport info (GlobalKTable)
             try (KafkaProducer<String, AirportInfoI18n> producer = createAvroProducer()) {
@@ -350,7 +350,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
         AirportInfoI18n lhrInfo = anAirportInfoI18n().build();
         Flight flight = aFlight().build();
 
-        KafkaStreams app = buildAndStartApp(testId);
+        StoatFlow app = buildAndStartApp(testId);
         try {
             // Airport info (GlobalKTable)
             try (KafkaProducer<String, AirportInfoI18n> producer = createAvroProducer()) {
