@@ -3,7 +3,7 @@
 A step-by-step port of this Kafka Streams application to StoatFlow: the code with the
 `stoatflow-openrewrite-recipe`, the build by hand, then the few things the recipe flags or cannot see.
 
-Every step below was run against this repository: Kafka Streams 4.4.0 in, StoatFlow 1.0.0-rc.8 out, all 4
+Every step below was run against this repository: Kafka Streams 4.4.0 in, StoatFlow 1.0.0-rc.10 out, all 4
 `TopologyTestDriver` tests and all 4 Testcontainers integration tests green afterwards, with no change to the
 topology. The result is on the [`stoatflow`](https://github.com/stoatflow/migrate-from-ks-example-1/tree/stoatflow)
 branch of this repository.
@@ -93,7 +93,7 @@ rootProject {
 
     dependencies {
         // The recipe ships in lockstep with StoatFlow: use the version you are adopting.
-        add("rewrite", "io.stoatflow:stoatflow-openrewrite-recipe:1.0.0-rc.8")
+        add("rewrite", "io.stoatflow:stoatflow-openrewrite-recipe:1.0.0-rc.10")
     }
 
     configure<org.openrewrite.gradle.RewriteExtension> {
@@ -103,12 +103,9 @@ rootProject {
 }
 ```
 
-Two details matter:
-
-- `apply<org.openrewrite.gradle.RewritePlugin>()` applies the plugin **by class**. Applying it by id,
-  `apply(plugin = "org.openrewrite.rewrite")`, fails from an init script with
-  `Plugin with id 'org.openrewrite.rewrite' not found`.
-- `setExportDatatables(true)` is what produces the CSV in step 4. Without it you only get the patch.
+`setExportDatatables(true)` is what produces the CSV in step 4; without it you only get the patch. The init script on
+the [Automated port](https://stoatflow.io/docs/migration/automated-port) page does the same and also handles
+repositories declared in a settings file; add that line to it if you use it instead.
 
 ## 3. Preview: the dry run
 
@@ -123,9 +120,9 @@ Nothing in `src/` changes. The run writes `build/reports/rewrite/rewrite.patch`;
 |---|---|
 | `BookingToFlightKVJoiner`, `PassengerFlightFilter` | `org.apache.kafka.streams.kstream.*` → `io.stoatflow.core.topology.*` |
 | `AirportEnrichmentProcessor`, `FlightBookingProcessor`, `BookingNotificationProcessor` | Processor API → `io.stoatflow.core.processor.*`; stores, `KeyValue`, `ValueAndTimestamp` → `io.stoatflow.core.state.*` |
-| `FlightBookingNotificationProcessorApp` | Imports, plus the entry point: `new KafkaStreams(builder.build(), props)` → `StoatFlow.fromBuilder(new StreamsConfig(props), builder)`. The uncaught-exception handler moves to `io.stoatflow.core.exception` and stays as it is |
+| `FlightBookingNotificationProcessorApp` | Imports only. The bootstrap line keeps its shape: `new KafkaStreams(builder.build(), props)` becomes `new StoatFlow(builder.build(), props)`, the same constructor. `StreamsConfig` and its constants (`EXACTLY_ONCE_V2` included) compile as they are; the uncaught-exception handler moves to `io.stoatflow.core.exception` and stays as it is |
 | `FlightBookingNotificationProcessorAppTest` | `TopologyTestDriver`, `TestInputTopic`, `TestOutputTopic` → `io.stoatflow.testutils.*`; the test keeps `new TopologyTestDriver(builder.build(), props)` |
-| `FlightBookingNotificationProcessorIntegrationTest` | `KafkaStreams` → `StoatFlow`, and `app.state() != KafkaStreams.State.RUNNING` → `app.kafkaStreamsState() != KafkaStreamsState.RUNNING` |
+| `FlightBookingNotificationProcessorIntegrationTest` | `KafkaStreams` → `StoatFlow` (`new StoatFlow(builder.build(), props)`), and `app.state() != KafkaStreams.State.RUNNING` → `app.kafkaStreamsState() != KafkaStreamsState.RUNNING` |
 
 What it leaves alone, correctly: the topology itself, every `Serdes`, the Confluent Avro serdes, the Kafka clients
 and Testcontainers code, the topic names, and `build.gradle.kts`.
@@ -183,7 +180,7 @@ The recipe rewrites a Maven POM, but leaves Gradle build files to you. In `build
  }
 
  val kafkaVersion = "4.4.0"
-+val stoatflowVersion = "1.0.0-rc.8"
++val stoatflowVersion = "1.0.0-rc.10"
 
  dependencies {
 -    implementation("org.apache.kafka:kafka-streams:$kafkaVersion")
@@ -202,19 +199,11 @@ Keep the rest: the Java 25 toolchain, the `kafka-clients` version pin (Confluent
 ./gradlew build
 ```
 
-The build is green, including the 4 `TopologyTestDriver` tests.
+The build is green, including the 4 `TopologyTestDriver` tests, with no compile error to fix: the bootstrap line,
+the `StreamsConfig` constants and the test driver's constructors are Kafka Streams' own.
 
-This application sets its processing guarantee with the string `"exactly_once_v2"` on purpose. StoatFlow's
-`StreamsConfig` accepts that value but has no `EXACTLY_ONCE_V2` constant, and the recipe does not flag it, so an
-application written with Kafka Streams' constant gets one compile error here:
-
-```text
-error: cannot find symbol
-        props.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);
-  symbol:   variable EXACTLY_ONCE_V2
-```
-
-Replace the constant with the string, or delete the line: exactly-once is StoatFlow's default.
+A setting StoatFlow ignores, such as `NUM_STANDBY_REPLICAS_CONFIG`, has no constant in StoatFlow's `StreamsConfig`. The
+recipe flags such a line, and you delete it; this application sets none.
 
 ## 9. Integration tests
 
@@ -247,9 +236,11 @@ Before the first start:
 - **Declare the environment.** Locally, class `development` is free under a trial. In production, keep the default
   class `production` and set a stable label, for example `STOATFLOW_LICENCE_ENVIRONMENT=prd-eu`: a trial or production
   licence refuses a production start without one.
-- **Allow the licence registry.** Every instance registers in `__stoatflow_licence` and `__stoatflow_licence_history`
-  in your Kafka cluster. Grant the application DESCRIBE, READ and WRITE on both, and CREATE, or pre-create them; a
-  trial refuses to start without the registry.
+- **Allow the licence registry.** Every instance registers in `__stoatflow_licence`,
+  `__stoatflow_licence_instances` and `__stoatflow_licence_history` in your Kafka cluster. Grant the application
+  DESCRIBE, READ, WRITE and DESCRIBE_CONFIGS on all three, and CREATE, or pre-create them as
+  [Licence configuration](https://stoatflow.io/docs/getting-started/licence-configuration) describes; a trial refuses
+  to start without the registry.
 - **Revisit `NUM_STREAM_THREADS`.** StoatFlow maps `num.stream.threads` to its lane count, so the default of 2
   here means 2 lanes. Unset, StoatFlow sizes the lanes from the CPU cores.
 - **One instance only.** Run a single replica. Several Kafka Streams instances become one StoatFlow instance.
@@ -260,7 +251,7 @@ Before the first start:
 
 | | Lines |
 |---|---|
-| Rewritten by the recipe | imports in 8 files, the entry point, 2 `state()` calls |
+| Rewritten by the recipe | imports in 8 files, the `KafkaStreams` type (its constructor call ports as it is), 2 `state()` calls |
 | Changed by hand | `build.gradle.kts` (dependencies, repository) |
 | Flags reviewed, no change needed | serdes in the test driver ×2, the processing-guarantee default ×2 |
 | Topology, processors, serdes, tests | unchanged |
@@ -270,7 +261,6 @@ Before the first start:
 | Symptom | Cause |
 |---|---|
 | `Could not resolve io.stoatflow:stoatflow-openrewrite-recipe` | Usually credentials: a 401 from the repository reads as "not found". Check `stoatflowRepoUser` / `stoatflowRepoToken` first |
-| `Plugin with id 'org.openrewrite.rewrite' not found` | The init script applies the plugin by id; apply it by class (step 2) |
 | `Unable to construct Java25Parser` | The build runs on JDK 26 or newer; run the migration on 17–25 |
 | `rewriteDryRun` succeeds but changes nothing | The project did not compile on Kafka Streams; the recipe skips sources it cannot type-check |
 | No `PortingResiduals` CSV | `setExportDatatables(true)` is missing from the init script |
