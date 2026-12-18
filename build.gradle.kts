@@ -32,7 +32,7 @@ repositories {
 }
 
 val kafkaVersion = "4.4.0"
-val stoatflowVersion = "1.0.0-rc.8"
+val stoatflowVersion = "1.0.0-rc.10"
 val confluentVersion = "8.2.0"
 
 // Confluent's serde depends on its own kafka-clients build (x.y.z-ccs); keep Apache Kafka's.

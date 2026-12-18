@@ -145,7 +145,7 @@ class FlightBookingNotificationProcessorIntegrationTest {
         props.put(StreamsConfig.STATE_DIR_CONFIG, Files.createTempDirectory("kafka-streams-test-").toString());
         props.put(StreamsConfig.consumerPrefix(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG), "earliest");
 
-        StoatFlow app = StoatFlow.fromBuilder(new StreamsConfig(props), builder);
+        StoatFlow app = new StoatFlow(builder.build(), props);
         app.start();
         long deadline = System.currentTimeMillis() + 60_000;
         while (app.kafkaStreamsState() != KafkaStreamsState.RUNNING) {

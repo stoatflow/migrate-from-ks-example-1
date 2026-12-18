@@ -1,7 +1,7 @@
 # Migrating a Kafka Streams application to StoatFlow
 
 > **This is the `stoatflow` branch: the application after the port**, produced by following
-> [`MIGRATING-TO-STOATFLOW.md`](MIGRATING-TO-STOATFLOW.md) on StoatFlow 1.0.0-rc.8. The Kafka Streams original is on
+> [`MIGRATING-TO-STOATFLOW.md`](MIGRATING-TO-STOATFLOW.md) on StoatFlow 1.0.0-rc.10. The Kafka Streams original is on
 > [`main`](https://github.com/stoatflow/migrate-from-ks-example-1/tree/main). Running the tests and the application
 > needs a StoatFlow licence (step 1 of the guide); the integration tests run with
 > `STOATFLOW_LICENCE_ENVIRONMENT_CLASS=other ./gradlew integrationTest`.
